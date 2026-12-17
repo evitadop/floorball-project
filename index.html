@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Coach Floorball">
+    <meta name="theme-color" content="#0F172A">
+
+    <title>COACH FLOORBALL - Professional System</title>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/manifest+json;base64,ewogICJuYW1lIjogIkNvYWNoIEZsb29yYmFsbCBQUk8iLAogICJzaG9ydF9uYW1lIjogIkNPT0NIIEZMUkJMIiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwRjE3MkEiLAogICJ0aGVtZV9jb2xvciI6ICIjMEYxNzJBIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiaHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvZm9udC1hd2Vzb21lLzYuNC4wL3N2Z3Mvc29saWQvdHJvcGh5LnN2ZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICAgIH0KICBdCn0=" />
+
+    <!-- Tailwind CSS CDN & Config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif']
+                    },
+                    colors: {
+                        brandDark: '#0F172A',
+                        brandNavy: '#020617',
+                        brandAccent: '#38BDF8'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Third-Party Libraries (Alert, Charts, PDF, Heatmap, 3D, Maps) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/heatmap.js/2.0.2/heatmap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen font-sans antialiased text-slate-700">
+
+    <div id="toast-container"></div>
+
+    <!-- 1. LAYAR LOGIN -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950">
+        <div class="glass-card rounded-[32px] shadow-2xl p-6 sm:p-10 w-full max-w-md text-center border border-white/20 relative overflow-hidden">
+            <div class="absolute -top-24 -left-24 w-48 h-48 bg-blue-600/30 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="w-20 h-20 bg-gradient-to-tr from-blue-700 via-indigo-600 to-cyan-400 text-white rounded-3xl flex items-center justify-center font-black text-3xl mx-auto mb-5 shadow-2xl shadow-blue-500/40 tracking-wider transform hover:rotate-6 transition-transform">
+                CF
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-display">Coaching Floorball</h1>
+            <p class="text-slate-500 text-xs mt-1.5 mb-6 font-semibold">Sistem Monitoring Fisik & Management Pelatihan Floorball</p>
+
+            <div class="bg-slate-100/90 p-1.5 rounded-2xl flex gap-1 mb-6 border border-slate-200">
+                <button type="button" id="tab-pelatih" onclick="selectLoginRole('pelatih')" 
+                    class="flex-1 py-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 transition-all bg-white text-blue-900 shadow-sm">
+                    <i class="fa-solid fa-user-tie"></i> Pelatih Kepala
+                </button>
+                <button type="button" id="tab-atlet" onclick="selectLoginRole('atlet')" 
+                    class="flex-1 py-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 transition-all text-slate-500 hover:text-slate-800">
+                    <i class="fa-solid fa-child-reaching"></i> Atlet Skuad
+                </button>
+            </div>
+
+            <form id="auth-form" onsubmit="handleLogin(event)" class="text-left space-y-4">
+                <div id="auth-fields-container">
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-500 tracking-wider uppercase mb-2">
+                            KATA SANDI PELATIH
+                        </label>
+                        <input type="password" id="auth-input-password" required 
+                            placeholder="Masukkan password" 
+                            class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all">
+                    </div>
+                </div>
+
+                <button type="submit" id="auth-button" class="w-full bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-950 hover:from-blue-800 hover:to-indigo-900 text-white font-black py-4 rounded-2xl text-sm transition-all shadow-xl shadow-blue-900/30 active:scale-[0.98] flex items-center justify-center gap-2">
+                    Masuk Mode Pelatih <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. DASHBOARD UTAMA -->
+    <div id="app-screen" class="hidden flex flex-col md:flex-row h-screen overflow-hidden">
+        <!-- SIDEBAR UTAMA -->
+        <aside id="main-sidebar" class="w-full md:w-72 bg-slate-950/95 text-white flex flex-col justify-between p-4 border-r border-slate-800/80 shadow-[10px_0_30px_rgba(0,0,0,0.5)] backdrop-blur-xl z-20 shrink-0 relative transition-all duration-300">
+            <div>
+                <!-- LOGO HEADER & TOGGLE -->
+                <div class="flex items-center justify-between pb-4 border-b border-slate-800/80">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center font-black text-white shadow-lg shadow-cyan-500/25 shrink-0 font-display ring-1 ring-white/20 transform hover:rotate-6 transition-transform">
+                            CF
+                        </div>
+                        <div class="overflow-hidden whitespace-nowrap">
+                            <h1 class="font-black text-sm tracking-tight font-display flex items-center gap-1.5 text-slate-100">
+                                FLOORBALL <span class="text-cyan-400 text-[9px] px-1.5 py-0.5 rounded-full bg-cyan-950/80 border border-cyan-500/40 shadow-[0_0_10px_rgba(56,189,248,0.2)]">PRO</span>
+                            </h1>
+                            <span class="text-[9px] text-slate-400 font-extrabold uppercase tracking-wider bg-slate-900/90 px-2 py-0.5 rounded-md inline-block mt-1 border border-slate-800" id="current-role-badge">Pelatih Kepala</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleSidebarDesktop()" class="hidden md:flex text-slate-400 hover:text-white w-8 h-8 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 items-center justify-center transition-all shrink-0 active:scale-95">
+                            <i id="toggle-sidebar-icon" class="fa-solid fa-chevron-left text-xs"></i>
+                        </button>
+                        <button onclick="toggleMobileMenu()" class="md:hidden text-slate-300 hover:text-white p-2.5 rounded-xl bg-slate-900 border border-slate-800 active:scale-95">
+                            <i class="fa-solid fa-bars text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- NAVIGASI UTAMA -->
+                <div class="mt-4">
+                    <div class="flex items-center justify-between px-3 mb-2">
+                        <p class="sidebar-text text-[10px] font-black uppercase text-slate-500 tracking-widest">Navigasi Utama</p>
+                        <span class="sidebar-text text-[9px] bg-slate-900 text-cyan-400 px-1.5 py-0.5 rounded border border-slate-800 font-mono font-bold">v2.5</span>
+                    </div>
+                    <nav class="hidden md:block space-y-1.5 overflow-y-auto max-h-[calc(100vh-230px)] custom-scrollbar pr-1" id="sidebar-menu">
+                        <!-- Menu dinamis dirender oleh JavaScript renderSidebar() -->
+                    </nav>
+                </div>
+            </div>
+
+            <!-- USER PROFILE CARD -->
+            <div class="block pt-4 border-t border-slate-800/80 space-y-2 mt-auto">
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-slate-900/90 to-slate-950 border border-slate-800/90 overflow-hidden shadow-inner group hover:border-slate-700 transition-all">
+                    <div class="relative shrink-0">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 text-white flex items-center justify-center font-black text-sm shadow-md ring-2 ring-cyan-500/30" id="user-avatar">
+                            PK
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-slate-950"></span>
+                        </span>
+                    </div>
+                    <div class="sidebar-text overflow-hidden flex-1 whitespace-nowrap">
+                        <p class="text-xs font-black text-slate-100 truncate group-hover:text-cyan-300 transition-colors" id="user-name">Pelatih Kepala</p>
+                        <p class="text-[10px] text-emerald-400 font-bold flex items-center gap-1.5" id="user-status">
+                            <i class="fa-solid fa-cloud-arrow-up text-[9px]"></i> Live Synced
+                        </p>
+                    </div>
+                </div>
+
+                <button onclick="logout()" class="w-full text-left text-xs font-extrabold text-rose-400 hover:bg-rose-950/30 hover:text-rose-300 p-3 rounded-2xl transition-all flex items-center gap-3 overflow-hidden whitespace-nowrap border border-transparent hover:border-rose-900/40 active:scale-95">
+                    <i class="fa-solid fa-right-from-bracket text-base w-5 text-center shrink-0"></i>
+                    <span class="sidebar-text truncate">Keluar / Ganti Akun</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50">
+            <header class="h-16 sm:h-20 bg-white border-b border-slate-200/80 flex items-center justify-between px-5 sm:px-8 shadow-sm shrink-0">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-base sm:text-xl font-black text-slate-900 tracking-tight font-display truncate" id="page-title">Dashboard Overview</h2>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="syncDataToSpreadsheet()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 sm:px-4 py-2.5 rounded-2xl font-black text-xs shadow-md flex items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> <span class="hidden sm:inline">Sync</span>
+                    </button>
+                    <button onclick="exportPDFCustom('main-container', 'Laporan_Coach_Floorball')" class="bg-blue-900 hover:bg-blue-950 text-white px-3 sm:px-4 py-2.5 rounded-2xl font-black text-xs shadow-md flex items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-file-pdf"></i> <span class="hidden sm:inline">PDF</span>
+                    </button>
+                    <button onclick="logout()" title="Keluar / Ganti Akun" class="bg-rose-500 hover:bg-rose-600 text-white px-3 sm:px-4 py-2.5 rounded-2xl font-black text-xs shadow-md flex items-center gap-1.5 transition-all active:scale-95">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Keluar</span>
+                    </button>
+                </div>
+            </header>
+
+            <section class="flex-1 overflow-y-auto p-4 sm:p-8 custom-scrollbar" id="main-container">
+            </section>
+        </main>
+    </div>
+
+    <!-- 3. MODAL FORM INPUT & EDIT DATA ATLET -->
+    <div id="modal-atlet" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[32px] shadow-2xl border border-slate-100 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <h3 class="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2 font-display" id="modal-title">
+                    <i class="fa-solid fa-user-plus text-blue-800"></i> Input Data Atlet Baru
+                </h3>
+                <button onclick="closeModalAtlet()" class="text-slate-400 hover:text-slate-600 w-9 h-9 rounded-2xl hover:bg-slate-100 flex items-center justify-center transition-all">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="form-atlet" onsubmit="submitFormAtletOptimistic(event)" class="p-6 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
+                <input type="hidden" id="input-id">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">Nama Panjang Atlet <span class="text-rose-500">*</span></label>
+                        <input type="text" id="input-nama" required placeholder="Contoh: Mochammad Iqbal Ramadhan" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-700">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">Nama Panggilan / ID Atlet (Huruf kecil, tanpa spasi) <span class="text-rose-500">*</span></label>
+                        <input type="text" id="input-panggilan" required placeholder="Contoh: iqbal" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-700">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">Posisi Main <span class="text-rose-500">*</span></label>
+                        <select id="input-posisi" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-700 bg-white">
+                            <option value="">-- Pilih Posisi --</option>
+                            <option value="DL">DL (Defender Left)</option>
+                            <option value="DR">DR (Defender Right)</option>
+                            <option value="FL">FL (Forward Left)</option>
+                            <option value="FR">FR (Forward Right)</option>
+                            <option value="C">C (Center)</option>
+                            <option value="GK">GK (Goalkeeper)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">Jenis Kelamin <span class="text-rose-500">*</span></label>
+                        <select id="input-gender" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-700 bg-white">
+                            <option value="">-- Pilih Jenis Kelamin --</option>
+                            <option value="Putra">Laki-laki (Putra)</option>
+                            <option value="Putri">Perempuan (Putri)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">Usia (Tahun) <span class="text-rose-500">*</span></label>
+                        <input type="number" id="input-usia" min="5" max="60" required placeholder="Contoh: 21" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-700">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">PIN Akses Atlet <span class="text-rose-500">*</span></label>
+                        <input type="text" id="input-pin" required maxlength="6" placeholder="4 - 6 Angka" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-mono font-bold focus:outline-none focus:border-blue-700">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">Tinggi Badan (TB) - cm <span class="text-rose-500">*</span></label>
+                        <input type="number" id="input-tb" required placeholder="Contoh: 175" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-700">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">Berat Badan (BB) - kg <span class="text-rose-500">*</span></label>
+                        <input type="number" id="input-bb" required placeholder="Contoh: 68" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-700">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">Catatan Cedera (Riwayat / Status Saat Ini)</label>
+                        <textarea id="input-cedera" rows="3" placeholder="Contoh: Ankle sprain kanan (pulih 90%), Tidak ada riwayat cedera berat." class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-700"></textarea>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+                    <button type="button" onclick="closeModalAtlet()" class="px-6 py-3 rounded-2xl text-xs font-black text-slate-500 hover:bg-slate-100 transition-all">
+                        Batal
+                    </button>
+                    <button type="submit" id="btn-submit-modal" class="px-6 py-3 rounded-2xl text-xs font-black bg-blue-900 hover:bg-blue-950 text-white transition-all shadow-lg shadow-blue-900/20">
+                        Simpan Data Atlet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. INISIALISASI GLOBAL & PEMUATAN MODUL TERSTRUKTUR -->
+    <script>
+        window.isSavingData = false;
+        window.pushToFirebaseRT = window.pushToFirebaseRT || async function() {
+            console.log("Firebase sedang menghubungkan, data aman di penyimpanan lokal...");
+            return true;
+        };
+
+        function showToast(message, type = 'info') {
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                document.body.appendChild(container);
+            }
+
+            container.className = 'fixed top-5 right-5 z-[9999] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none';
+
+            const themes = {
+                success: { bg: 'bg-slate-900/95 border-emerald-500/60 text-white', iconWrap: 'bg-emerald-500/20 text-emerald-400', icon: 'fa-circle-check' },
+                error:   { bg: 'bg-slate-900/95 border-rose-500/60 text-white',    iconWrap: 'bg-rose-500/20 text-rose-400',       icon: 'fa-circle-exclamation' },
+                warning: { bg: 'bg-slate-900/95 border-amber-500/60 text-white',   iconWrap: 'bg-amber-500/20 text-amber-400',     icon: 'fa-triangle-exclamation' },
+                loading: { bg: 'bg-slate-900/95 border-blue-500/60 text-white',    iconWrap: 'bg-blue-500/20 text-blue-400',       icon: 'fa-spinner fa-spin' },
+                info:    { bg: 'bg-slate-900/95 border-cyan-500/60 text-white',    iconWrap: 'bg-cyan-500/20 text-cyan-400',       icon: 'fa-circle-info' }
+            };
+
+            const t = themes[type] || themes.info;
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border backdrop-blur-xl shadow-2xl transition-all duration-300 translate-x-6 opacity-0 ${t.bg}`;
+            toast.innerHTML = `
+                <div class="w-8 h-8 rounded-xl ${t.iconWrap} flex items-center justify-center shrink-0">
+                    <i class="fa-solid ${t.icon} text-sm"></i>
+                </div>
+                <p class="text-xs font-extrabold leading-snug flex-1">${String(message)}</p>
+                <button type="button" class="text-slate-400 hover:text-white text-xs px-1" onclick="this.parentElement.remove()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-x-6', 'opacity-0'));
+
+            const duration = type === 'loading' ? 15000 : 3500;
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.classList.add('translate-x-6', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, duration);
+
+            return toast;
+        }
+        window.showToast = showToast;
+    </script>
+
+    <!-- Core Layer -->
+    <script src="js/core/config.js"></script>
+    <script src="js/core/storage.js"></script>
+    <script src="js/core/state.js"></script>
+    <script src="js/core/utils.js"></script>
+    <script src="js/core/api.js"></script>
+    <script src="js/core/domain-wrapper.js"></script>
+
+    <!-- Feature Modules -->
+    <script src="js/modules/tests.js"></script>
+    <script src="js/modules/performance.js"></script>
+    <script src="js/modules/periodization.js"></script>
+    <script src="js/modules/athlete.js"></script>
+    <script src="js/modules/attendance.js"></script>
+    <script src="js/modules/gym.js"></script>
+    <script src="js/modules/jogging.js"></script>
+    <script src="js/modules/validation.js"></script>
+    <script src="js/modules/match.js"></script>
+    <script src="js/modules/charts.js"></script>
+    <script src="js/modules/anatomy.js"></script>
+    <script src="js/modules/export.js"></script>
+
+    <!-- Main Entry Point -->
+    <script src="js/app.js"></script>
+
+    <!-- 5. FIREBASE REALTIME SYNC (ES MODULE) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD6VNv0Sh60G0ys0IpR1_xPISFCQKo8LwM",
+            authDomain: "floorball-6559c.firebaseapp.com",
+            databaseURL: "https://floorball-6559c-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "floorball-6559c",
+            storageBucket: "floorball-6559c.appspot.com",
+            messagingSenderId: "1098308865312",
+            appId: "1:1098308865312:web:fa497aa067d60bc0d05b45"
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getDatabase(app);
+            window.firebaseDB = db;
+
+            const rootRef = ref(db, 'floorball_data');
+            onValue(rootRef, (snapshot) => {
+                const cloudData = snapshot.val();
+                if (cloudData && window.state) {
+                    let hasUpdate = false;
+                    const syncedKeys = ['atlet', 'absensi', 'tesFisik', 'tesTeknik', 'joggingLogs', 'rpeLogs', 'laporanValidasi', 'gymLogs'];
+                    
+                    syncedKeys.forEach(k => {
+                        if (Array.isArray(cloudData[k])) {
+                            window.state[k] = cloudData[k];
+                            window.saveStorage(k, cloudData[k]);
+                            hasUpdate = true;
+                        }
+                    });
+
+                    if (cloudData.matchLive && typeof cloudData.matchLive === 'object') {
+                        window.state.matchLive = cloudData.matchLive;
+                        window.saveStorage('matchLive', cloudData.matchLive);
+                        hasUpdate = true;
+                    }
+
+                    if (hasUpdate) {
+                        const statusBadge = document.getElementById('user-status');
+                        if (statusBadge) statusBadge.innerHTML = `<i class="fa-solid fa-bolt text-[9px]"></i> Firebase Live Active`;
+                        if (typeof window.renderSidebar === 'function') window.renderSidebar();
+                        if (typeof window.renderContent === 'function') window.renderContent();
+                    }
+                }
+            });
+
+            window.pushToFirebaseRT = async function(nodeKey = null, value = null) {
+                try {
+                    if (nodeKey && value !== null) {
+                        await set(ref(db, `floorball_data/${nodeKey}`), value);
+                    } else {
+                        const payload = {
+                            atlet: window.state.atlet || [],
+                            absensi: window.state.absensi || [],
+                            tesFisik: window.state.tesFisik || [],
+                            tesTeknik: window.state.tesTeknik || [],
+                            joggingLogs: window.state.joggingLogs || [],
+                            rpeLogs: window.state.rpeLogs || [],
+                            laporanValidasi: window.state.laporanValidasi || [],
+                            gymLogs: window.state.gymLogs || [],
+                            matchLive: window.state.matchLive || {},
+                            updatedAt: new Date().toISOString()
+                        };
+                        await set(ref(db, 'floorball_data'), payload);
+                    }
+                    return true;
+                } catch(e) {
+                    console.warn("Gagal update ke Firebase:", e);
+                    return false;
+                }
+            };
+        } catch(err) {
+            console.error("Firebase init error:", err);
+        }
+    </script>
+</body>
+</html>
